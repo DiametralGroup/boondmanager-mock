@@ -91,13 +91,13 @@ def _next_id(items: list[dict[str, Any]]) -> str:
 #: ⚠️ THIS IS NOT AN OPTIMIZATION, IT IS A CONSEQUENCE. As long as the dataset
 #: only rendered three states, "active" was conflated with `state == 1` and
 #: the intercontract bench necessarily fell into it. Now that the bench has
-#: ITS OWN state (3, UN/IC - UNASIGNED), filtering on 1 alone EMPTIES the
+#: ITS OWN state (2, UN/IC - UNASIGNED), filtering on 1 alone EMPTIES the
 #: bench: the four available consultants are no longer in it, `_staffing`
 #: falls back to destaffing, and no delivery gets created. That is exactly
 #: what test_staffing_puis_destaffing_visibles_sur_le_profil showed.
 #:
-#: 4 (LONG TERM LEAVE) is deliberately excluded: the person counts in
-#: headcount but is not staffable. 0 (OFF) is departed. 5 (LEAVING COMPANY)
+#: 3 (LONG TERM LEAVE) is deliberately excluded: the person counts in
+#: headcount but is not staffable. 0 (OFF) is departed. 12 (LEAVING COMPANY)
 #: stays staffable — someone on notice works until their term ends.
 STAFFABLE_STATES = (
     RESOURCE_STATE_ACTIVE,

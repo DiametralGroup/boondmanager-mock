@@ -151,6 +151,15 @@ reports. Every cross-reference resolves — a test enforces it.
 Default seed 42 (`BOOND_MOCK_SEED`), rebuild via
 `POST /__admin/reset {"seed": 7}`.
 
+**Resource `state` codes (since 0.12.1)** — aligned on the real instance
+(probe of 2026-09-08, codes `[0, 1, 2, 3, 4, 12]`): `0` OFF, `1` STAFFED,
+`2` UN/IC (bench), `3` LONG TERM LEAVE, `4` HIRED - ONBOADING PHASE, `12`
+LEAVING COMPANY (notice period). Until 0.12.0 the mock numbered them 2/3/4/5
+for onboarding/bench/long leave/notice; the dictionary
+(`/application/dictionary`, `resource`) follows. Same people, same
+staffable/IN/OFF semantics — only the integers moved, so a consumer that
+hard-coded the old mock codes must switch to the real ones.
+
 The dataset content is deliberately French (names, job titles, action notes):
 it mirrors what a real French tenant returns, which keeps comparisons honest.
 

@@ -451,30 +451,26 @@ _EXPENSE_TYPES = [
     (4, "Toll & fuel", 20.0),
 ]
 
-# PLAUSIBLE dictionary semantics (instance-specific, not attested): the SIX
-# instance states (INDEX sheet of the mappings file, IN/OUT/NEW column). Only
+# The SIX instance states (INDEX sheet of the mappings file, IN/OUT/NEW column). Only
 # one is outgoing — "OFF": an employee on long-term leave or on notice still
 # counts in headcount.
 #
-# ⚠️ THE INTEGERS REMAIN THE MOCK'S OWN, AND THEY ARE NOT ATTESTED — no more
-# than before. What this block brings is the NUMBER of states and their
-# SEMANTICS, both sourced from the INDEX sheet. The code ↔ label mapping, for
-# its part, is only readable from `GET /application/dictionary`.
+# The INTEGERS ARE THE REAL INSTANCE'S since 0.12.1. They used to be the mock's own
+# (onboarding 2, bench 3, long leave 4, notice 5) — plausible, not attested. iris reads
+# the real instance's /application/dictionary and numbers them 4 = onboarding, 2 = bench
+# (intercontrat), 3 = long leave, 12 = "05 - LEAVING COMPANY" (iris:
+# database/migrations/007_stg_boond.sql, restated in 012_stg_boond_hr_manager.sql), and
+# the real probe of 2026-09-08 recorded exactly the codes [0, 1, 2, 3, 4, 12]
+# (boond-extractor: contracts/boond-observed.json). Only the integers moved: who is
+# staffable and the IN/OFF grouping are unchanged.
 #
-# The temptation was to align on the labels' prefix ("06 - OFF" → 6), as was
-# done for opportunities. It is rejected: `stg_collaborateur.sql` has already
-# decided that this prefix is a DISPLAY convention. For opportunities, two
-# independent sources agreed — the Confluence process AND the export; here
-# there is only the prefix, and one match does not make a rule.
-#
-# What matters for a mock: being consistent with its own dictionary. It is —
-# block ② declares exactly these six integers.
+# The label's "NN - " prefix is still a DISPLAY convention, not the integer (12 vs "05").
 RESOURCE_STATE_OUT = 0  # OFF                      -> OUT
 RESOURCE_STATE_ACTIVE = 1  # STAFFED                  -> IN
-RESOURCE_STATE_ONBOARDING = 2  # HIRED - ONBOADING PHASE  -> NEW
-RESOURCE_STATE_BENCH = 3  # UN/IC - UNASIGNED [8 W]  -> IN
-RESOURCE_STATE_LONG_LEAVE = 4  # LONG TERM LEAVE          -> IN
-RESOURCE_STATE_NOTICE_PERIOD = 5  # LEAVING COMPANY          -> IN
+RESOURCE_STATE_BENCH = 2  # UN/IC - UNASIGNED [8 W]  -> IN
+RESOURCE_STATE_LONG_LEAVE = 3  # LONG TERM LEAVE          -> IN
+RESOURCE_STATE_ONBOARDING = 4  # HIRED - ONBOADING PHASE  -> NEW
+RESOURCE_STATE_NOTICE_PERIOD = 12  # LEAVING COMPANY          -> IN
 
 #: The INDEX sheet's IN grouping: everything except OFF. This is the
 #: population that produces facts — time, absences, expenses. Distinct from
@@ -2951,10 +2947,11 @@ def _build_dictionary() -> dict[str, Any]:
             "resource": [
                 {"id": 0, "value": "OFF"},
                 {"id": 1, "value": "STAFFED"},
-                {"id": 2, "value": "HIRED - ONBOADING PHASE"},
-                {"id": 3, "value": "UN/IC - UNASIGNED [From 8 W to now]"},
-                {"id": 4, "value": "LONG TERM LEAVE"},
-                {"id": 5, "value": "LEAVING COMPANY"},
+                {"id": 2, "value": "UN/IC - UNASIGNED [From 8 W to now]"},
+                {"id": 3, "value": "LONG TERM LEAVE"},
+                {"id": 4, "value": "HIRED - ONBOADING PHASE"},
+                # 12, not 5: see RESOURCE_STATE_NOTICE_PERIOD.
+                {"id": 12, "value": "LEAVING COMPANY"},
             ],
             # ── Sub-domains added in 0.5.5 ────────────────────────────────
             # The mock used to render these integers with nothing able to

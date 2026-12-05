@@ -56,6 +56,8 @@ class MockState:
         # controllable over HTTP.
         self.fail_collections: set[str] = set()
         self.pending_deletions: list[PendingDeletion] = []
+        #: Journal of every accepted write (`GET /__admin/writes`).
+        self.writes: list[dict[str, Any]] = []
         self.seed: int = settings.seed
         self.evolution: Evolution = Evolution(self.seed, time.time())
         self._index: dict[tuple[str, str], dict[str, Any]] | None = None
@@ -76,6 +78,7 @@ class MockState:
         self.dataset = build_dataset(self.seed)
         self.fail_collections = set()
         self.pending_deletions = []
+        self.writes = []
         engine.clear()
         engine.reset_counters()
         self.evolution = Evolution(self.seed, time.time())

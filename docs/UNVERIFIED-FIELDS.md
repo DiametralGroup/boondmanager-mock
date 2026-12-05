@@ -322,3 +322,23 @@ the `Dashb` sheet of the mappings file counts its volumes over 31 weeks
 Consumers must treat the shape as provisional until a comparison run covers it.
 The codes served match the dataset by construction — a static control enforces
 it (`controler_dictionnaire_mock.py` on the insights360 side).
+
+
+### 7. Write routes (0.13.0) — paths from the RAML, behaviour partly assumed
+
+Paths, methods, query parameters and the `reject` body are the RAML's. What the
+RAML does not say, and no real tenant was written to (the comparison probes are
+read-only), is assumed:
+
+- the **business code of a refused transition** (`1018`, status 422) — a real
+  refusal may carry another code;
+- **which states a transition accepts**: `validate` and `reject` from
+  `waitingForValidation`, `unvalidate` from `validated`. The real engine may
+  also accept `validate` from `savedAndNoValidation` for an administrator;
+- the **status of `POST /invoices`** (200 here; the RAML gives only the 422) and
+  the fields of the draft the response carries;
+- that a **draft counts in the order's invoiced figures** (and that `4324`
+  applies to every order, not only to a "capped" one);
+- that `DELETE /invoices/{id}` is refused for a non-draft (`state != 0`);
+- the **expenses report** shape (`expensesreport`, its attributes), rebuilt from
+  the lines: the mock has no `/expenses-reports` search.

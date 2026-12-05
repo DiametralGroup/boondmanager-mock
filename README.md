@@ -154,6 +154,32 @@ Default seed 42 (`BOOND_MOCK_SEED`), rebuild via
 The dataset content is deliberately French (names, job titles, action notes):
 it mirrors what a real French tenant returns, which keeps comparisons honest.
 
+## Write routes (0.13.0)
+
+The mock used to be read-only. These routes are the vendor's (paths, methods,
+parameters from the official RAML, compared in
+[`docs/comparisons/2026-12-06.md`](docs/comparisons/2026-12-06.md)); every one
+goes through the same authentication and injected failures as a read.
+
+| Route | Effect |
+|---|---|
+| `POST /api/times-reports/{id}/validate` `?expectedValidator=` | `waitingForValidation` → `validated` |
+| `POST /api/times-reports/{id}/unvalidate` `?expectedValidator=` | `validated` → `waitingForValidation` |
+| `POST /api/times-reports/{id}/reject` `?expectedValidator=&reason=&rejectTypeOf=` (or the RAML's `data` body) | `waitingForValidation` → `rejected` |
+| `GET /api/expenses-reports/{id}` | the report an expense row belongs to |
+| `POST /api/expenses-reports/{id}/validate`, `/unvalidate`, `/reject` | same machine; the state is the **report's**, carried by every one of its lines in `/api/expenses` |
+| `POST /api/invoices?method=legacy` | creates a **draft** (state 0) from `invoiceRecords` on an `order`; totals computed by the mock; `422 4324` above the ordered turnover |
+| `DELETE /api/invoices/{id}` | a draft only (`422` otherwise) |
+
+A transition from the wrong state, a missing `expectedValidator`, `reason` or
+a malformed invoice is a `422` Boond envelope and writes nothing.
+
+Not the vendor's, so outside `/api` and outside the contract:
+`GET /__fixtures/deliveries` (the vendor has **no** list of deliveries,
+`GET /api/deliveries` stays `405`, a test pins it) and
+`GET /__admin/writes` (journal of every accepted write since the last reset,
+to assert on what a client wrote).
+
 ## Time evolution — for incremental extraction
 
 The dataset **lives**: one scripted event per minute (configurable) — new CRM

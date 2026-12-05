@@ -169,6 +169,31 @@ class ExpensesReport(Permissive):
     resource: NestedResource | None = None
 
 
+class ExpensesReportAttributes(BaseAttributes):
+    term: str | None = Field(default=None, description="YYYY-MM")
+    state: str | None = Field(
+        default=None,
+        description="savedAndNoValidation | waitingForValidation | validated | rejected",
+    )
+    advance: float | None = None
+    numberOfExpenses: int | None = None
+    totalIncludingTax: float | None = None
+
+
+class ExpensesReportRelations(Permissive):
+    agency: Relation | None = None
+    resource: Relation | None = None
+
+
+class ExpensesReportProfile(Permissive):
+    """`GET /expenses-reports/{id}`: the report an expense row belongs to."""
+
+    id: str
+    type: str = "expensesreport"
+    attributes: ExpensesReportAttributes
+    relationships: ExpensesReportRelations | None = None
+
+
 class NestedDelivery(Permissive):
     id: str
     title: str = ""

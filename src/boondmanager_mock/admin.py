@@ -171,6 +171,14 @@ def clear_inject(x_mock_admin_token: str | None = Header(default=None)) -> JSONR
     return JSONResponse({"status": "cleared"})
 
 
+@router.get("/writes")
+def writes_journal(x_mock_admin_token: str | None = Header(default=None)) -> JSONResponse:
+    """Every write the mock accepted since the last reset, oldest first."""
+    if (denied := _guard(x_mock_admin_token)) is not None:
+        return denied
+    return JSONResponse({"writes": state.writes})
+
+
 @router.post("/mutate")
 async def mutate(
     request: Request,

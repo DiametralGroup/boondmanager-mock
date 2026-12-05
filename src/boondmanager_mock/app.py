@@ -278,7 +278,7 @@ def _collection_items(dataset_key: str) -> list[dict[str, Any]]:
 #  Application
 # ─────────────────────────────────────────────────────────────────────────────
 
-app = FastAPI(title="BoondManager mock", version="0.12.0", docs_url="/docs")
+app = FastAPI(title="BoondManager mock", version="0.13.0", docs_url="/docs")
 api = APIRouter(prefix="/api")
 
 
@@ -937,6 +937,10 @@ def current_user(request: Request) -> JSONResponse:
     )
 
 
+from . import writes as _writes  # noqa: E402  (registers on `api`; needs the helpers above)
+
+_writes.register(api, _check_auth, _dispatch_injections)
+
 app.include_router(api)
 
 # The control plane is not "mounted then forbidden": when it is disabled, the
@@ -972,6 +976,14 @@ def remuneration_csv(request: Request) -> PlainTextResponse | JSONResponse:
             f"{row['periode']},{row['montant_brut_annuel']}"
         )
     return PlainTextResponse("\n".join(lines) + "\n", media_type="text/csv")
+
+
+@app.get("/__fixtures/deliveries", response_model=None)
+def deliveries_fixture(request: Request) -> JSONResponse:
+    """The list of deliveries. NOT the vendor's: `GET /api/deliveries` stays 405."""
+    if (denied := _check_auth(request)) is not None:
+        return denied
+    return JSONResponse(_writes.deliveries_fixture())
 
 
 # ─────────────────────────────────────────────────────────────────────────────

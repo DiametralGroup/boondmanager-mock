@@ -35,7 +35,6 @@ from .auth import basic_is_valid, jwt_is_valid
 from .envelope import (
     DEFAULT_PERIODS,
     apply_incremental,
-    apply_keywords,
     apply_order,
     apply_page_drift,
     apply_period,
@@ -45,6 +44,7 @@ from .envelope import (
     paginate,
 )
 from .errors import error, error_entry, error_response
+from .filters import STATE_FILTERED, apply_keywords, apply_states, requested_states
 from .included import build_included
 from .injection import engine
 from .models import (
@@ -356,7 +356,15 @@ def _paginated(request: Request, spec: CollectionSpec) -> JSONResponse:
         # The term window is MANDATORY and effective (YYYY-MM format).
         start, end = params["startMonth"], params["endMonth"]
         items = [i for i in items if start <= i["attributes"].get("term", "") <= end]
-    items = apply_keywords(items, params.get("keywords", ""), state.blobs(dataset_key))
+    items = apply_keywords(
+        items, params.get("keywords", ""), state.entity_index(), state.blobs(dataset_key)
+    )
+    if (entity := STATE_FILTERED.get(path_name)) is not None:
+        declared = [
+            entry["id"]
+            for entry in (state.dataset.get("dictionary") or {}).get("state", {}).get(entity, [])
+        ]
+        items = apply_states(items, requested_states(request.query_params.multi_items()), declared)
     # A `period` value absent from `spec.periods` is accepted and IGNORED, as
     # the vendor does. Do NOT turn this into a 422: the real API rejects
     # nothing, it simply renders everything, and a consumer seeing an error

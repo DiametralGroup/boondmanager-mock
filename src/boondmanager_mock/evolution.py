@@ -36,6 +36,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .dataset.realistic import (
+    INVOICE_STATE_PAID,
     RESOURCE_STATE_ACTIVE,
     RESOURCE_STATE_BENCH,
     RESOURCE_STATE_NOTICE_PERIOD,
@@ -401,7 +402,7 @@ class Evolution:
         attrs = invoice["attributes"]
         attrs.update(
             {
-                "state": 2,
+                "state": INVOICE_STATE_PAID,
                 "sendingState": 2,
                 "closed": True,
                 "performedPaymentDate": _day(age),

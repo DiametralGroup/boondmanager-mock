@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BoondManager mock
-  version: 0.13.0
+  version: 0.14.0
 paths:
   /health:
     get:
@@ -2991,6 +2991,226 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      summary: Set an expenses report's lines (`actualExpenses`, replaced)
+      operationId: update_expenses_report_api_expenses_reports__item_id__put
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_ExpensesReportProfile_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/expenses-reports:
+    post:
+      summary: Create a person's expenses report for a month (a draft)
+      operationId: create_expenses_report_api_expenses_reports_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_ExpensesReportProfile_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/resources/{item_id}/expenses-reports:
+    get:
+      summary: A person's expenses reports, newest month first
+      operationId: resource_expenses_reports_api_resources__item_id__expenses_reports_get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListEnvelope_ResourceExpensesReport_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/agencies/{item_id}/activity-expenses:
+    get:
+      summary: 'An agency''s activity and expenses settings: its expense types'
+      operationId: agency_activity_expenses_api_agencies__item_id__activity_expenses_get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_AgencyActivityExpenses_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
   schemas:
     Absence:
@@ -3163,6 +3383,100 @@ components:
       additionalProperties: true
       type: object
       title: ActionRelations
+    ActualExpense:
+      properties:
+        id:
+          type: string
+          title: Id
+        startDate:
+          type: string
+          title: Startdate
+        number:
+          type: integer
+          title: Number
+        title:
+          type: string
+          title: Title
+          default: ''
+        currency:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Currency
+        exchangeRate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exchangerate
+        amountIncludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountincludingtax
+        tax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tax
+        numberOfKilometers:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Numberofkilometers
+        reinvoiced:
+          type: boolean
+          title: Reinvoiced
+          default: false
+        isKilometricExpense:
+          type: boolean
+          title: Iskilometricexpense
+          default: false
+        activityType:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Activitytype
+        expenseType:
+          anyOf:
+          - $ref: '#/components/schemas/ExpenseType'
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Expensetype
+        delivery:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Delivery
+        batch:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Batch
+        project:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Project
+        file:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: string
+          - type: 'null'
+          title: File
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - startDate
+      - number
+      title: ActualExpense
+      description: A line of `actualExpenses`, as `GET /expenses-reports/{id}` renders
+        it.
     Advantage:
       properties:
         id:
@@ -3295,6 +3609,42 @@ components:
       - id
       - attributes
       title: Agency
+    AgencyActivityExpenses:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: agency
+        attributes:
+          $ref: '#/components/schemas/AgencyActivityExpensesAttributes'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: AgencyActivityExpenses
+      description: '`GET /agencies/{id}/activity-expenses`: the agency''s expense
+        settings.'
+    AgencyActivityExpensesAttributes:
+      properties:
+        expenseTypes:
+          items:
+            $ref: '#/components/schemas/AgencyExpenseType'
+          type: array
+          title: Expensetypes
+        ratePerKilometerTypes:
+          items:
+            $ref: '#/components/schemas/MileageRate'
+          type: array
+          title: Rateperkilometertypes
+      additionalProperties: true
+      type: object
+      required:
+      - expenseTypes
+      title: AgencyActivityExpensesAttributes
     AgencyAttributes:
       properties:
         isDeleted:
@@ -3391,6 +3741,50 @@ components:
       required:
       - name
       title: AgencyAttributes
+    AgencyExpenseType:
+      properties:
+        reference:
+          type: integer
+          title: Reference
+        name:
+          type: string
+          title: Name
+        taxRate:
+          type: number
+          title: Taxrate
+        state:
+          type: boolean
+          title: State
+        ocrcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ocrcategory
+        mealDeduction:
+          type: boolean
+          title: Mealdeduction
+          default: false
+        guest:
+          type: boolean
+          title: Guest
+          default: false
+        position:
+          type: integer
+          title: Position
+          default: 0
+        canDelete:
+          type: boolean
+          title: Candelete
+          default: false
+      additionalProperties: true
+      type: object
+      required:
+      - reference
+      - name
+      - taxRate
+      - state
+      title: AgencyExpenseType
+      description: An expense type of an agency's settings (`activity-expenses` tab).
     BankingTransaction:
       properties:
         id:
@@ -5519,6 +5913,20 @@ components:
           - type: number
           - type: 'null'
           title: Totalincludingtax
+        closed:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Closed
+        actualExpenses:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ActualExpense'
+            type: array
+          - type: 'null'
+          title: Actualexpenses
+          description: The report's lines. Set by `PUT /expenses-reports/{id}`, which
+            REPLACES the array in this mock (docs/UNVERIFIED-FIELDS.md).
       additionalProperties: true
       type: object
       title: ExpensesReportAttributes
@@ -5748,6 +6156,27 @@ components:
       additionalProperties: true
       type: object
       title: InvoiceRelations
+    ItemEnvelope_AgencyActivityExpenses_:
+      properties:
+        data:
+          $ref: '#/components/schemas/AgencyActivityExpenses'
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/MetaDetail'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      title: ItemEnvelope[AgencyActivityExpenses]
     ItemEnvelope_Agency_:
       properties:
         data:
@@ -6660,6 +7089,30 @@ components:
       - data
       - meta
       title: ListEnvelope[Purchase]
+    ListEnvelope_ResourceExpensesReport_:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/ResourceExpensesReport'
+          type: array
+          title: Data
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+          description: Related entities, reduced per-module shape.
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      - meta
+      title: ListEnvelope[ResourceExpensesReport]
     ListEnvelope_Resource_:
       properties:
         data:
@@ -8162,6 +8615,24 @@ components:
       - firstName
       - lastName
       title: ResourceAttributes
+    ResourceExpensesReport:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: expensesreport
+        attributes:
+          $ref: '#/components/schemas/ExpensesReportAttributes'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: ResourceExpensesReport
+      description: A row of `GET /resources/{id}/expenses-reports`.
     ResourceRelations:
       properties:
         mainManager:

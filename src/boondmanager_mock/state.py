@@ -58,6 +58,11 @@ class MockState:
         self.pending_deletions: list[PendingDeletion] = []
         #: Journal of every accepted write (`GET /__admin/writes`).
         self.writes: list[dict[str, Any]] = []
+        #: Expenses reports created by `POST /expenses-reports` (the dataset's
+        #: own reports exist through their lines; a new one has none yet).
+        self.created_expenses_reports: list[dict[str, Any]] = []
+        #: The highest expense line id ever given: a deleted line's id is never reused.
+        self.expense_line_high: int = 0
         self.seed: int = settings.seed
         self.evolution: Evolution = Evolution(self.seed, time.time())
         self._index: dict[tuple[str, str], dict[str, Any]] | None = None
@@ -79,6 +84,8 @@ class MockState:
         self.fail_collections = set()
         self.pending_deletions = []
         self.writes = []
+        self.created_expenses_reports = []
+        self.expense_line_high = 0
         engine.clear()
         engine.reset_counters()
         self.evolution = Evolution(self.seed, time.time())

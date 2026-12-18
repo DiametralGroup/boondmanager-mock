@@ -178,6 +178,69 @@ class ExpensesReportAttributes(BaseAttributes):
     advance: float | None = None
     numberOfExpenses: int | None = None
     totalIncludingTax: float | None = None
+    closed: bool | None = None
+    actualExpenses: list[ActualExpense] | None = Field(
+        default=None,
+        description="The report's lines. Set by `PUT /expenses-reports/{id}`, which "
+        "REPLACES the array in this mock (docs/UNVERIFIED-FIELDS.md).",
+    )
+
+
+class ActualExpense(Permissive):
+    """A line of `actualExpenses`, as `GET /expenses-reports/{id}` renders it."""
+
+    id: str
+    startDate: str
+    number: int
+    title: str = ""
+    currency: int | None = None
+    exchangeRate: float | None = None
+    amountIncludingTax: float | None = None
+    tax: float | None = None
+    numberOfKilometers: float | None = None
+    reinvoiced: bool = False
+    isKilometricExpense: bool = False
+    activityType: str | None = None
+    expenseType: ExpenseType | dict[str, Any] | None = None
+    delivery: dict[str, Any] | None = None
+    batch: dict[str, Any] | None = None
+    project: dict[str, Any] | None = None
+    file: dict[str, Any] | str | None = None
+
+
+class AgencyExpenseType(Permissive):
+    """An expense type of an agency's settings (`activity-expenses` tab)."""
+
+    reference: int
+    name: str
+    taxRate: float
+    state: bool
+    ocrcategory: str | None = None
+    mealDeduction: bool = False
+    guest: bool = False
+    position: int = 0
+    canDelete: bool = False
+
+
+class AgencyActivityExpensesAttributes(Permissive):
+    expenseTypes: list[AgencyExpenseType]
+    ratePerKilometerTypes: list[MileageRate] = Field(default_factory=list)
+
+
+class AgencyActivityExpenses(Permissive):
+    """`GET /agencies/{id}/activity-expenses`: the agency's expense settings."""
+
+    id: str
+    type: str = "agency"
+    attributes: AgencyActivityExpensesAttributes
+
+
+class ResourceExpensesReport(Permissive):
+    """A row of `GET /resources/{id}/expenses-reports`."""
+
+    id: str
+    type: str = "expensesreport"
+    attributes: ExpensesReportAttributes
 
 
 class ExpensesReportRelations(Permissive):

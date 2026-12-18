@@ -170,11 +170,18 @@ goes through the same authentication and injected failures as a read.
 | `POST /api/times-reports/{id}/reject` `?expectedValidator=&reason=&rejectTypeOf=` (or the RAML's `data` body) | `waitingForValidation` → `rejected` |
 | `GET /api/expenses-reports/{id}` | the report an expense row belongs to |
 | `POST /api/expenses-reports/{id}/validate`, `/unvalidate`, `/reject` | same machine; the state is the **report's**, carried by every one of its lines in `/api/expenses` |
+| `POST /api/expenses-reports` (0.14.0) | a person's report for a `term`, a draft (`savedAndNoValidation`); `422 3804` when the person has one for that month |
+| `PUT /api/expenses-reports/{id}` (0.14.0) | sets `actualExpenses`, **replacing** the array (a line not sent is deleted, one sent by `id` keeps its receipt); a draft only |
+| `GET /api/resources/{id}/expenses-reports` (0.14.0) | the person's reports, newest month first |
+| `GET /api/agencies/{id}/activity-expenses` (0.14.0) | the agency's `expenseTypes` (one no longer in use) |
 | `POST /api/invoices?method=legacy` | creates a **draft** (state 0) from `invoiceRecords` on an `order`; totals computed by the mock; `422 4324` above the ordered turnover |
 | `DELETE /api/invoices/{id}` | a draft only (`422` otherwise) |
 
 A transition from the wrong state, a missing `expectedValidator`, `reason` or
-a malformed invoice is a `422` Boond envelope and writes nothing.
+a malformed invoice is a `422` Boond envelope and writes nothing. The four
+expenses report routes of 0.14.0 come from the public OpenAPI and were never
+written to a tenant: what is assumed (above all that a PUT replaces the lines)
+is in `docs/UNVERIFIED-FIELDS.md`, section 8.
 
 Not the vendor's, so outside `/api` and outside the contract:
 `GET /__fixtures/deliveries` (the vendor has **no** list of deliveries,

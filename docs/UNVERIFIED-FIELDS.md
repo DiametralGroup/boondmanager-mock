@@ -342,3 +342,27 @@ read-only), is assumed:
 - that `DELETE /invoices/{id}` is refused for a non-draft (`state != 0`);
 - the **expenses report** shape (`expensesreport`, its attributes), rebuilt from
   the lines: the mock has no `/expenses-reports` search.
+
+### 8. Expenses report lines (0.14.0) — from the public OpenAPI, never written to a tenant
+
+`POST /expenses-reports` (a `term` and a `resource`), `PUT /expenses-reports/{id}`
+(`actualExpenses`), `GET /resources/{id}/expenses-reports` and
+`GET /agencies/{id}/activity-expenses` (`expenseTypes`) are the public OpenAPI's
+(https://doc.boondmanager.com/api-externe/, read 2026-12-18), and so are the
+`422` code `3804` ("An expenses already exists for this term and resource"),
+the new report's state `savedAndNoValidation`, and a PUT item's fields (the
+"Create" and "Update" items, `additionalProperties: false`, no `file`). Assumed:
+
+- that a **PUT REPLACES `actualExpenses`**: a line it is not sent is DELETED,
+  a line sent with its `id` is updated, a line without `id` is added. A client
+  that sends only its new lines loses the others here, which is the safe
+  assumption; the vendor may instead merge;
+- that a line keeps its **receipt** (`file`) when the PUT sends it back by `id`
+  (the PUT schema cannot carry `file`);
+- that a report **not in `savedAndNoValidation`** refuses a PUT (`1018`, 422);
+- the **status of the POST** (200) and of the PUT (200), each with the report;
+- no length limit on a **`title`**, and `tax` stored as sent: whether it is an
+  amount or a rate is not documented;
+- the agency's **expense types**: the same seven for every agency here (one no
+  longer in use), where each agency has its own at the vendor;
+- that a new report's lines are listed by `/api/expenses` like the dataset's.

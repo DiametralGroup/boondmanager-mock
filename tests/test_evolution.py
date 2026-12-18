@@ -106,7 +106,7 @@ def test_invoice_settled_and_banking_transaction(client):
     body = client.get("/api/invoices", headers=JWT, params=CURSOR).json()
     assert body["meta"]["totals"]["rows"] == 1
     invoice = body["data"][0]["attributes"]
-    assert invoice["state"] == 2
+    assert invoice["state"] == 3  # paid: the measured code (2 is unpaid)
     assert invoice["performedPaymentDate"] == "2026-07-15"
     assert settled_before  # guard rail: the collection was not empty
 

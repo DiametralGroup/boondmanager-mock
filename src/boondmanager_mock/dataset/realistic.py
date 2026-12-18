@@ -54,6 +54,19 @@ LAST_UPDATE = date(2026, 7, 12)
 
 VAT_RATE = 0.20
 
+#: Invoice and order state CODES, as a production tenant's dictionary numbers
+#: them (measured 2026-12-18, `setting.state.invoice` / `setting.state.order`,
+#: docs/comparisons/2026-12-18.md). The labels are a tenant's own; the integers
+#: are what a consumer maps. Before 0.13.0 the mock rendered 2 as « paid »: on
+#: the real tenant 2 is an UNPAID invoice and 3 the paid one, and orders know
+#: only 0 (archived) and 1 (current).
+INVOICE_STATE_EDITED = 0
+INVOICE_STATE_TRANSMITTED = 1
+INVOICE_STATE_UNPAID = 2
+INVOICE_STATE_PAID = 3
+ORDER_STATE_ARCHIVED = 0
+ORDER_STATE_CURRENT = 1
+
 
 def _tz(month: int) -> str:
     """Europe/Paris offset, WITHOUT a colon — the vendor's format."""
@@ -1837,7 +1850,11 @@ def _build_orders(
                     "turnoverInvoicedExcludingTax": 0.0,
                     "turnoverOrderedExcludingTax": order_turnover,
                     "deltaInvoicedExcludingTax": order_turnover,
-                    "state": 1,
+                    # Archived once its project is over, else current: the two codes measured.
+                    "state": ORDER_STATE_ARCHIVED
+                    if project["attributes"].get("endDate")
+                    and date.fromisoformat(project["attributes"]["endDate"]) < TODAY
+                    else ORDER_STATE_CURRENT,
                     # ┌─ NEITHER `creationDate` NOR `updateDate` ON ORDERS ────┐
                     # │ The vendor renders NEITHER of the two. Probed           │
                     # │ 2026-08-12: `/orders` is the only one of the eighteen   │
@@ -1907,7 +1924,7 @@ def _build_invoices(
                 issued = TODAY  # draft for the current month
                 state, sending, paid_on = 0, 0, None
             elif month <= 5:
-                state, sending = 2, 2
+                state, sending = INVOICE_STATE_PAID, 2
                 paid_on = issued + timedelta(days=rng.randint(18, 32))
             else:
                 state, sending, paid_on = 1, 1, None
@@ -1936,7 +1953,7 @@ def _build_invoices(
                         "currencyAgency": 0,
                         "exchangeRateAgency": 1.0,
                         "paymentMethod": 1,
-                        "closed": state == 2,
+                        "closed": state == INVOICE_STATE_PAID,
                         "totalPayableIncludingTax": including_tax,
                         "creationDate": _dt(issued, 8, 5),
                         "updateDate": _dt(min(paid_on or issued, LAST_UPDATE), 14, 10),
@@ -1956,7 +1973,7 @@ def _build_invoices(
             ident += 1
 
     # The credit note: correcting an over-billing on the first settled invoice.
-    settled = [f for f in invoices if f["attributes"]["state"] == 2]
+    settled = [f for f in invoices if f["attributes"]["state"] == INVOICE_STATE_PAID]
     if settled:
         origin = settled[0]
         amount = round(-0.1 * origin["attributes"]["turnoverInvoicedExcludingTax"], 2)
@@ -1976,7 +1993,7 @@ def _build_invoices(
                     "reference": f"AV-2026-{ident:04d}",
                     "performedPaymentDate": "",
                     "closed": False,
-                    "state": 1,
+                    "state": INVOICE_STATE_TRANSMITTED,
                     "sendingState": 1,
                     "creationDate": _dt(credit_date, 9, 55),
                     "updateDate": _dt(credit_date, 9, 55),
@@ -2790,9 +2807,14 @@ def _build_actions(
             company_id=None,
         )
     overdue = [
-        f for f in invoices if f["attributes"]["state"] == 1 and not f["attributes"]["isCreditNote"]
+        f
+        for f in invoices
+        if f["attributes"]["state"] == INVOICE_STATE_TRANSMITTED
+        and not f["attributes"]["isCreditNote"]
     ][:3]
     for invoice in overdue:
+        # Followed up because unpaid: state 2, no longer « transmitted ».
+        invoice["attributes"]["state"] = INVOICE_STATE_UNPAID
         day = date.fromisoformat(invoice["attributes"]["expectedPaymentDate"])
         _add_action(
             "invoice",
@@ -2976,9 +2998,11 @@ def _build_dictionary() -> dict[str, Any]:
             "contact": [
                 {"id": 1, "value": "Active"},
             ],
-            # ⚠️ SILENT CONSTANT — _build_orders sets `"state": 1` everywhere.
+            # MEASURED (2026-12-18): a production tenant's orders know two
+            # codes, 0 archived and 1 current. _build_orders renders both.
             "order": [
-                {"id": 1, "value": "Validated"},
+                {"id": ORDER_STATE_ARCHIVED, "value": "Archived"},
+                {"id": ORDER_STATE_CURRENT, "value": "Current"},
             ],
             # ⚠️ SILENT CONSTANT — _build_purchases sets `"state": 1` on both
             # purchase families, those attached to a delivery and the
@@ -2986,14 +3010,16 @@ def _build_dictionary() -> dict[str, Any]:
             "purchase": [
                 {"id": 1, "value": "Validated"},
             ],
-            # `settled = [f for f in invoices if f["attributes"]["state"] == 2]`
-            # and `"closed": state == 2` in _build_invoices: 2 is the terminal
-            # state. 0 is the state of invoices neither sent nor paid, 1 that
-            # of sent invoices awaiting settlement.
+            # MEASURED (2026-12-18) on a production tenant: 0 edited, 1
+            # transmitted, 2 UNPAID, 3 paid — 2 is not the terminal state.
+            # That tenant also declares 4 (followed up), 6 (cancelled with a
+            # credit note) and 10 (pro forma); the dataset renders none of
+            # them, so they are not declared here (see the rule above).
             "invoice": [
-                {"id": 0, "value": "Draft"},
-                {"id": 1, "value": "Sent"},
-                {"id": 2, "value": "Paid"},
+                {"id": INVOICE_STATE_EDITED, "value": "Edited"},
+                {"id": INVOICE_STATE_TRANSMITTED, "value": "Transmitted to the client"},
+                {"id": INVOICE_STATE_UNPAID, "value": "Unpaid"},
+                {"id": INVOICE_STATE_PAID, "value": "Paid"},
             ],
             # `"state": 1 if done else 0` in _build_payments.
             "payment": [

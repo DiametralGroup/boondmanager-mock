@@ -135,6 +135,8 @@ otherwise, as in production.
 | Timestamps | `2026-03-12T09:24:00+0100` — Europe/Paris offset WITHOUT a colon |
 | Pagination | `page` (1-based) / `maxResults`: default 30, maximum 500 — **100 on `/actions`** — and above the maximum a **silent fall-back to 30 rows**; `agencies`, `poles`, `business-units` are not paginated (measured 2026-09-29) |
 | Sorting | `sort` + `order`, only for keys in the module's official `sortList` — any other key (`sort=id` included) is ignored; without `sort`, **descending dates** (`updateDate` on resources and companies, `startDate` on actions) — see [`docs/features/ordering.md`](docs/features/ordering.md) |
+| Narrowing | **no `companyId`/`projectId`/`orderId` parameter**: accepted and ignored, the whole table comes back. A linked record is selected by a **reference in `keywords`** — `CSOC<id>` (company), `PRJ<id>` (project), `BDC<id>` (order), `FACT<id>` (invoice)…: an invoice belongs to its order, that order's project and the project's company; references are ANDed; a missing record answers nothing. **`states[]=<n>`** (or `states=<n>`) on `/invoices` and `/orders`; a code the dictionary does not declare is ignored (measured 2026-12-18, [`src/boondmanager_mock/filters.py`](src/boondmanager_mock/filters.py)) |
+| State codes | invoices **0 edited, 1 transmitted, 2 unpaid, 3 paid** (2 is not « paid »: before 0.13.0 the mock said it was); orders **0 archived, 1 current** — measured on a production tenant, 2026-12-18 |
 | Incremental | **`period=updated|created` + `startDate`/`endDate`** (official, day granularity); **`period=inProgress`** on `/times` (row date); `updatedSince=<ISO-8601>` is IGNORED, like the vendor, unless `BOOND_MOCK_UPDATED_SINCE=true` |
 
 ## The dataset: “Boréal Conseil”

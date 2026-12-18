@@ -25,7 +25,6 @@ probed on 2026-09-29:
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from .injection import engine
@@ -137,24 +136,6 @@ def apply_period(
         for i in items
         if (day := str(i.get("attributes", {}).get(field_name, ""))[:10]) and start <= day <= end
     ]
-
-
-def apply_keywords(
-    items: list[dict[str, Any]],
-    keywords: str,
-    blobs: list[str] | None = None,
-) -> list[dict[str, Any]]:
-    """Coarse full-text search — good enough for a mock.
-
-    `blobs`: the precomputed search text per item (state.blobs), aligned with
-    the FULL collection — avoids re-serializing the dataset on every
-    request."""
-    if not keywords:
-        return items
-    needle = keywords.strip().lower()
-    if blobs is not None and len(blobs) == len(items):
-        return [i for i, blob in zip(items, blobs, strict=True) if needle in blob]
-    return [i for i in items if needle in json.dumps(i, ensure_ascii=False).lower()]
 
 
 def apply_incremental(items: list[dict[str, Any]], since: str | None) -> list[dict[str, Any]]:

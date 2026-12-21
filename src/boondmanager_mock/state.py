@@ -63,6 +63,11 @@ class MockState:
         self.created_expenses_reports: list[dict[str, Any]] = []
         #: The highest expense line id ever given: a deleted line's id is never reused.
         self.expense_line_high: int = 0
+        #: Same for payments (`DELETE /payments/{id}` exists).
+        self.payment_high: int = 0
+        #: Documents uploaded by `POST /documents`, by id (`<n>_proof`), with their bytes.
+        self.documents: dict[str, dict[str, Any]] = {}
+        self.document_high: int = 0
         self.seed: int = settings.seed
         self.evolution: Evolution = Evolution(self.seed, time.time())
         self._index: dict[tuple[str, str], dict[str, Any]] | None = None
@@ -86,6 +91,9 @@ class MockState:
         self.writes = []
         self.created_expenses_reports = []
         self.expense_line_high = 0
+        self.payment_high = 0
+        self.documents = {}
+        self.document_high = 0
         engine.clear()
         engine.reset_counters()
         self.evolution = Evolution(self.seed, time.time())

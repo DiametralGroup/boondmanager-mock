@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BoondManager mock
-  version: 0.14.0
+  version: 0.15.0
 paths:
   /health:
     get:
@@ -1458,6 +1458,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+    post:
+      summary: Create a payment on a purchase
+      operationId: create_payment_api_payments_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_PaymentProfile_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/payments/{item_id}:
     get:
       summary: 'Profile: payment'
@@ -1475,7 +1524,118 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ItemEnvelope_Payment_'
+                $ref: '#/components/schemas/ItemEnvelope_PaymentProfile_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      summary: Update a payment (attributes merged)
+      operationId: update_payment_api_payments__item_id__put
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_PaymentProfile_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      summary: Delete a payment (and the documents attached to it)
+      operationId: delete_payment_api_payments__item_id__delete
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
         '401':
           description: No credentials provided.
           content:
@@ -1740,6 +1900,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListEnvelope_Purchase_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    post:
+      summary: Create a purchase (a monthly one gets one scheduled payment per month)
+      operationId: create_purchase_api_purchases_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_PurchaseInformation_'
         '401':
           description: No credentials provided.
           content:
@@ -3172,6 +3381,359 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ItemEnvelope_AgencyActivityExpenses_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/purchases/{item_id}/information:
+    get:
+      summary: 'Information tab: purchase'
+      operationId: get_purchase_information_api_purchases__item_id__information_get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_PurchaseInformation_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      summary: Update a purchase (attributes merged; payments are not regenerated)
+      operationId: update_purchase_information_api_purchases__item_id__information_put
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_PurchaseInformation_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/purchases/{item_id}/payments:
+    get:
+      summary: 'A purchase''s payments (search-like rows: no comments, no files)'
+      operationId: purchase_payments_api_purchases__item_id__payments_get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListEnvelope_PurchasePaymentRow_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/documents:
+    post:
+      summary: Attach a document (multipart `file`, or a `fileUrl`) to a payment or
+        purchase
+      operationId: create_document_api_documents_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                parentType:
+                  type: string
+                  enum:
+                  - payment
+                  - purchase
+                parentId:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+                fileUrl:
+                  type: string
+              type: object
+              required:
+              - parentType
+              - parentId
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_Document_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/documents/{item_id}:
+    get:
+      summary: Download a document's bytes
+      operationId: get_document_api_documents__item_id__get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: The stored bytes, with their content type (ASSUMED route).
+          content:
+            application/octet-stream: {}
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      summary: Delete a document, and its reference on the parent
+      operationId: delete_document_api_documents__item_id__delete
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
         '401':
           description: No credentials provided.
           content:
@@ -5597,6 +6159,16 @@ components:
             $ref: '#/components/schemas/DictionaryEntry'
           type: array
           title: Origin
+        paymentMethod:
+          items:
+            $ref: '#/components/schemas/DictionaryEntry'
+          type: array
+          title: Paymentmethod
+          x-boond-confidence: unverified
+          x-boond-note: Payment methods of purchases and payments. Code 3 = card is
+            MEASURED (a company card's payments carry it); 1 transfer and 2 direct
+            debit, and the key's name and place in the dictionary, are the mock's
+            assumptions.
         typeOf:
           additionalProperties:
             items:
@@ -5633,6 +6205,71 @@ components:
         share labels under different codes. Merging them would translate a need''s
 
         action type with a general label.'
+    Document:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: '`<n>_proof`, like the ids read in a payment''s `files`.'
+        type:
+          type: string
+          title: Type
+          default: document
+        attributes:
+          $ref: '#/components/schemas/DocumentAttributes'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: Document
+    DocumentAttributes:
+      properties:
+        name:
+          type: string
+          title: Name
+          x-boond-confidence: unverified
+          x-boond-note: The uploaded file name (or the URL's last segment).
+        parentType:
+          type: string
+          title: Parenttype
+          x-boond-confidence: unverified
+          x-boond-note: '`payment` or `purchase`, as sent (case-sensitive).'
+        parentId:
+          type: string
+          title: Parentid
+          x-boond-confidence: unverified
+          x-boond-note: The parent's id, as sent.
+        size:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Size
+          x-boond-confidence: unverified
+          x-boond-note: Bytes stored; null for a `fileUrl`.
+        contentType:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contenttype
+          x-boond-confidence: unverified
+          x-boond-note: The uploaded part's content type.
+        fileUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fileurl
+          x-boond-confidence: unverified
+          x-boond-note: The URL sent instead of a file; never downloaded.
+      additionalProperties: true
+      type: object
+      required:
+      - name
+      - parentType
+      - parentId
+      title: DocumentAttributes
+      description: What `POST /documents` answers. Only document ids (`21382_proof`)
+        were read.
     Error:
       properties:
         code:
@@ -6408,6 +7045,27 @@ components:
       required:
       - data
       title: ItemEnvelope[Delivery]
+    ItemEnvelope_Document_:
+      properties:
+        data:
+          $ref: '#/components/schemas/Document'
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/MetaDetail'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      title: ItemEnvelope[Document]
     ItemEnvelope_ExpensesReportProfile_:
       properties:
         data:
@@ -6492,10 +7150,10 @@ components:
       required:
       - data
       title: ItemEnvelope[Order]
-    ItemEnvelope_Payment_:
+    ItemEnvelope_PaymentProfile_:
       properties:
         data:
-          $ref: '#/components/schemas/Payment'
+          $ref: '#/components/schemas/PaymentProfile'
         included:
           anyOf:
           - items:
@@ -6512,7 +7170,7 @@ components:
       type: object
       required:
       - data
-      title: ItemEnvelope[Payment]
+      title: ItemEnvelope[PaymentProfile]
     ItemEnvelope_Pole_:
       properties:
         data:
@@ -6555,6 +7213,27 @@ components:
       required:
       - data
       title: ItemEnvelope[Project]
+    ItemEnvelope_PurchaseInformation_:
+      properties:
+        data:
+          $ref: '#/components/schemas/PurchaseInformation'
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/MetaDetail'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      title: ItemEnvelope[PurchaseInformation]
     ItemEnvelope_Purchase_:
       properties:
         data:
@@ -7065,6 +7744,30 @@ components:
       - data
       - meta
       title: ListEnvelope[Project]
+    ListEnvelope_PurchasePaymentRow_:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/PurchasePaymentRow'
+          type: array
+          title: Data
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+          description: Related entities, reduced per-module shape.
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      - meta
+      title: ListEnvelope[PurchasePaymentRow]
     ListEnvelope_Purchase_:
       properties:
         data:
@@ -7770,6 +8473,158 @@ components:
       additionalProperties: true
       type: object
       title: PaymentAttributes
+    PaymentProfile:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: payment
+        attributes:
+          $ref: '#/components/schemas/PaymentProfileAttributes'
+        relationships:
+          anyOf:
+          - $ref: '#/components/schemas/PaymentProfileRelations'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: PaymentProfile
+    PaymentProfileAttributes:
+      properties:
+        isDeleted:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Isdeleted
+          x-boond-confidence: unverified
+          x-boond-note: LOGICAL deletion — mock affordance, NEVER emitted by the vendor
+            (probed across all eighteen collections, 2026-08-12). Absent from every
+            default payload; only /__admin/delete sets it. A consumer MUST treat its
+            absence as « not deleted » — reading `not is_deleted` on a NULL column
+            yields NULL, hence an empty result set with no error at all.
+        date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date
+        performedDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Performeddate
+        expectedDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expecteddate
+        state:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: State
+        number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Number
+        amountExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountexcludingtax
+        amountIncludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountincludingtax
+        numberOfFiles:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Numberoffiles
+        canWritePayment:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Canwritepayment
+        creationDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Creationdate
+        updateDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Updatedate
+        startDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Startdate
+          description: First day of the month paid.
+        endDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Enddate
+          description: Last day of the month paid.
+        paymentMethod:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Paymentmethod
+          description: Dictionary `paymentMethod` (3 = card, measured).
+        taxRate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Taxrate
+        taxRates:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Taxrates
+        forceExpectedDate:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Forceexpecteddate
+        informationComments:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Informationcomments
+      additionalProperties: true
+      type: object
+      title: PaymentProfileAttributes
+      description: '`GET /payments/{id}`: the search attributes and the detail''s
+        own fields.'
+    PaymentProfileRelations:
+      properties:
+        purchase:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        files:
+          anyOf:
+          - $ref: '#/components/schemas/RelationList'
+          - type: 'null'
+          description: 'Attached documents, `{id: ''<n>_proof'', type: ''document''}`.'
+        providerInvoice:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      title: PaymentProfileRelations
     PaymentRelations:
       properties:
         purchase:
@@ -8153,6 +9008,284 @@ components:
       additionalProperties: true
       type: object
       title: PurchaseAttributes
+    PurchaseInformation:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: purchase
+        attributes:
+          $ref: '#/components/schemas/PurchaseInformationAttributes'
+        relationships:
+          anyOf:
+          - $ref: '#/components/schemas/PurchaseInformationRelations'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: PurchaseInformation
+      description: The information tab of a purchase, and the answer of its writes.
+    PurchaseInformationAttributes:
+      properties:
+        isDeleted:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Isdeleted
+          x-boond-confidence: unverified
+          x-boond-note: LOGICAL deletion — mock affordance, NEVER emitted by the vendor
+            (probed across all eighteen collections, 2026-08-12). Absent from every
+            default payload; only /__admin/delete sets it. A consumer MUST treat its
+            absence as « not deleted » — reading `not is_deleted` on a NULL column
+            yields NULL, hence an empty result set with no error at all.
+        date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date
+        title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title
+        subscription:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Subscription
+        typeOf:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Typeof
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        state:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: State
+        taxRate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Taxrate
+        currency:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Currency
+        exchangeRate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exchangerate
+        currencyAgency:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Currencyagency
+        exchangeRateAgency:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exchangerateagency
+        amountExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountexcludingtax
+        quantity:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Quantity
+        totalAmountExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Totalamountexcludingtax
+        deltaExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Deltaexcludingtax
+        engagedPaymentsAmountExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Engagedpaymentsamountexcludingtax
+        creationDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Creationdate
+        updateDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Updatedate
+        startDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Startdate
+          description: YYYY-MM-DD
+        endDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Enddate
+          description: YYYY-MM-DD
+        paymentMethod:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Paymentmethod
+          x-boond-confidence: unverified
+          x-boond-note: Seen in the payments of a purchase, not read on the purchase
+            itself. Copied to the payments a monthly purchase generates; defaults
+            to 1.
+        informationComments:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Informationcomments
+          x-boond-confidence: unverified
+          x-boond-note: Named after the payment's field of the same name; not read
+            on a purchase.
+      additionalProperties: true
+      type: object
+      title: PurchaseInformationAttributes
+      description: '`GET /purchases/{id}/information`: the search attributes and the
+        period.'
+    PurchaseInformationRelations:
+      properties:
+        mainManager:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        project:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        delivery:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        contact:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        company:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        agency:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        pole:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        files:
+          anyOf:
+          - $ref: '#/components/schemas/RelationList'
+          - type: 'null'
+          x-boond-confidence: unverified
+          x-boond-note: 'Documents attached by `POST /documents` with `parentType:
+            purchase`. Only a payment''s `files` was read on a tenant.'
+      additionalProperties: true
+      type: object
+      title: PurchaseInformationRelations
+    PurchasePaymentRow:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: payment
+        attributes:
+          $ref: '#/components/schemas/PurchasePaymentRowAttributes'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: PurchasePaymentRow
+    PurchasePaymentRowAttributes:
+      properties:
+        date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date
+        startDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Startdate
+          x-boond-confidence: unverified
+          x-boond-note: 'The tab''s row shape is ASSUMED (search-like); only the detail
+            was read. Comments and files are deliberately absent: read `GET /payments/{id}`.'
+        endDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Enddate
+          x-boond-confidence: unverified
+          x-boond-note: 'Same as `startDate`: the tab''s row shape is assumed.'
+        expectedDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expecteddate
+        performedDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Performeddate
+        state:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: State
+        number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Number
+        amountExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountexcludingtax
+        amountIncludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amountincludingtax
+        numberOfFiles:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Numberoffiles
+      additionalProperties: true
+      type: object
+      title: PurchasePaymentRowAttributes
+      description: 'A row of `GET /purchases/{id}/payments`: search-like, no comments,
+        no files.'
     PurchaseRelations:
       properties:
         mainManager:

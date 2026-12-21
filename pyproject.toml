@@ -1,6 +1,6 @@
 [project]
 name = "boondmanager-mock"
-version = "0.14.0"
+version = "0.15.0"
 description = "BoondManager API mock — container image and installable Python package"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -12,6 +12,9 @@ license = "Apache-2.0"
 # immediate win on both size and attack surface.
 dependencies = [
     "fastapi>=0.115",
+    # `POST /api/documents` is multipart/form-data (0.15.0): Starlette's
+    # `request.form()` needs it. Pure Python, no dependency of its own.
+    "python-multipart>=0.0.18",
     "uvicorn[standard]>=0.34",
 ]
 

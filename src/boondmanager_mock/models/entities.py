@@ -1082,6 +1082,138 @@ class Payment(Permissive):
     relationships: PaymentRelations | None = None
 
 
+# ── Purchases and payments, writable (0.15.0) ─────────────────────────────────
+#
+# Field NAMES of the payment detail and of a monthly card purchase were read on
+# a real tenant (read-only, values anonymised); what the mock does with them on
+# a write is assumed — docs/UNVERIFIED-FIELDS.md, section 9.
+
+
+class PurchaseInformationAttributes(PurchaseAttributes):
+    """`GET /purchases/{id}/information`: the search attributes and the period."""
+
+    startDate: str | None = Field(default=None, description="YYYY-MM-DD")
+    endDate: str | None = Field(default=None, description="YYYY-MM-DD")
+    paymentMethod: int | None = Field(
+        default=None,
+        json_schema_extra=unverified(
+            "Seen in the payments of a purchase, not read on the purchase itself. "
+            "Copied to the payments a monthly purchase generates; defaults to 1."
+        ),
+    )
+    informationComments: str | None = Field(
+        default=None,
+        json_schema_extra=unverified(
+            "Named after the payment's field of the same name; not read on a purchase."
+        ),
+    )
+
+
+class PurchaseInformationRelations(PurchaseRelations):
+    files: RelationList | None = Field(
+        default=None,
+        json_schema_extra=unverified(
+            "Documents attached by `POST /documents` with `parentType: purchase`. "
+            "Only a payment's `files` was read on a tenant."
+        ),
+    )
+
+
+class PurchaseInformation(Permissive):
+    """The information tab of a purchase, and the answer of its writes."""
+
+    id: str
+    type: str = "purchase"
+    attributes: PurchaseInformationAttributes
+    relationships: PurchaseInformationRelations | None = None
+
+
+class PaymentProfileAttributes(PaymentAttributes):
+    """`GET /payments/{id}`: the search attributes and the detail's own fields."""
+
+    startDate: str | None = Field(default=None, description="First day of the month paid.")
+    endDate: str | None = Field(default=None, description="Last day of the month paid.")
+    paymentMethod: int | None = Field(
+        default=None, description="Dictionary `paymentMethod` (3 = card, measured)."
+    )
+    taxRate: float | None = None
+    taxRates: list[float] | None = None
+    forceExpectedDate: bool | None = None
+    informationComments: str | None = None
+
+
+class PaymentProfileRelations(PaymentRelations):
+    files: RelationList | None = Field(
+        default=None, description="Attached documents, `{id: '<n>_proof', type: 'document'}`."
+    )
+    providerInvoice: Relation | None = None
+
+
+class PaymentProfile(Permissive):
+    id: str
+    type: str = "payment"
+    attributes: PaymentProfileAttributes
+    relationships: PaymentProfileRelations | None = None
+
+
+class PurchasePaymentRowAttributes(Permissive):
+    """A row of `GET /purchases/{id}/payments`: search-like, no comments, no files."""
+
+    date: str | None = None
+    startDate: str | None = Field(
+        default=None,
+        json_schema_extra=unverified(
+            "The tab's row shape is ASSUMED (search-like); only the detail was read. "
+            "Comments and files are deliberately absent: read `GET /payments/{id}`."
+        ),
+    )
+    endDate: str | None = Field(
+        default=None,
+        json_schema_extra=unverified("Same as `startDate`: the tab's row shape is assumed."),
+    )
+    expectedDate: str | None = None
+    performedDate: str | None = None
+    state: int | None = None
+    number: str | None = None
+    amountExcludingTax: float | None = None
+    amountIncludingTax: float | None = None
+    numberOfFiles: int | None = None
+
+
+class PurchasePaymentRow(Permissive):
+    id: str
+    type: str = "payment"
+    attributes: PurchasePaymentRowAttributes
+
+
+class DocumentAttributes(Permissive):
+    """What `POST /documents` answers. Only document ids (`21382_proof`) were read."""
+
+    name: str = Field(
+        json_schema_extra=unverified("The uploaded file name (or the URL's last segment).")
+    )
+    parentType: str = Field(
+        json_schema_extra=unverified("`payment` or `purchase`, as sent (case-sensitive).")
+    )
+    parentId: str = Field(json_schema_extra=unverified("The parent's id, as sent."))
+    size: int | None = Field(
+        default=None, json_schema_extra=unverified("Bytes stored; null for a `fileUrl`.")
+    )
+    contentType: str | None = Field(
+        default=None, json_schema_extra=unverified("The uploaded part's content type.")
+    )
+    fileUrl: str | None = Field(
+        default=None,
+        json_schema_extra=unverified("The URL sent instead of a file; never downloaded."),
+    )
+
+
+class Document(Permissive):
+    id: str = Field(description="`<n>_proof`, like the ids read in a payment's `files`.")
+    type: str = "document"
+    attributes: DocumentAttributes
+
+
 class BankingTransactionRelations(Permissive):
     account: Relation | None = None
 

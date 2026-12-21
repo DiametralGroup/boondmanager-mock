@@ -366,3 +366,46 @@ the new report's state `savedAndNoValidation`, and a PUT item's fields (the
 - the agency's **expense types**: the same seven for every agency here (one no
   longer in use), where each agency has its own at the vendor;
 - that a new report's lines are listed by `/api/expenses` like the dataset's.
+
+### 9. Purchases, payments and documents (0.15.0) — shapes read on a tenant, writes assumed
+
+**Read on a production tenant** (read-only, 2026-12-21, every value
+anonymised): a company card's monthly spending is ONE purchase a year, titled
+like `CB <ENTITY> <INITIALS> <YYYY>`, `typeOf` 41, `subscription` 1 (monthly),
+`state` 1, `agency`, `company` + `contact` (the supplier is an internal
+company), `mainManager`, `amountExcludingTax` the monthly forecast, `taxRate`
+20, `startDate`/`endDate` covering the year, `quantity` the number of months.
+At creation the vendor generates ONE payment per month, each `state` 3, at the
+forecast amounts, `number` "", no file. The payment detail (`GET /payments/{id}`)
+carries `date`, `startDate`, `endDate`, `state`, `paymentMethod` (3 = card),
+`taxRate`, `taxRates`, `number`, `expectedDate`, `forceExpectedDate`,
+`performedDate`, `amountExcludingTax`, `amountIncludingTax`,
+`informationComments`, and the relationships `purchase`, `files` (a list of
+`{id: "<n>_proof", type: "document"}`) and `providerInvoice`.
+`/payments/{id}/information` is a 404. The payment states are seven codes
+(0, 3, 1, 6, 4, 5, 2 — dictionary `state.payment`, labels neutralised) and 41 is
+a purchase type (`typeOf.purchase`).
+
+**Assumed** — nothing was ever written to a tenant:
+
+| What | The mock's assumption |
+|---|---|
+| `POST /purchases`, `PUT /purchases/{id}/information`, `POST /payments`, `PUT /payments/{id}`, `DELETE /payments/{id}` | the vendor's paths by analogy with the other write routes; status 200 with the record (also for the DELETE, like `DELETE /invoices`) |
+| a purchase's payments | generated at CREATION only, for `subscription` 1 with both dates, one per calendar month of [`startDate`, `endDate`]: `date` = `startDate` = `expectedDate` = the 1st, `endDate` the last day, amounts the forecast (incl. tax = HT × (1 + `taxRate`/100), cents); a `PUT` on the purchase does NOT regenerate them |
+| `quantity` | the number of generated months when not sent (1 for a non-monthly purchase) |
+| `reference` | `ACH-<creation year>-<id:03d>` |
+| `engagedPaymentsAmountExcludingTax` | the sum of the purchase's payments whatever their state (as the seeded data already did); `totalAmountExcludingTax` = forecast × `quantity` |
+| validation | `title` required (`1017`); a relationship naming a record that does not exist, a malformed date, a non-number amount, a `paymentMethod` the dictionary does not declare → `422` `1017` with `source.parameter`; a payment's `state` the dictionary does not declare → `422` naming `state`; a purchase's `state`/`typeOf` are NOT checked |
+| a `PUT` | MERGES the attributes it is sent; unknown keys (and `numberOfFiles`) are ignored; changing `amountExcludingTax` does not recompute `amountIncludingTax` |
+| defaults of a `POST /payments` | `state` 0, `date` today, the month around it, `taxRate` and `paymentMethod` the purchase's |
+| a purchase's `paymentMethod`, `informationComments` | named after the payment's fields; not read on a purchase (default 1 and "") |
+| a purchase's `files` | documents attached with `parentType: purchase`; only a payment's `files` was read |
+| `GET /purchases/{id}/payments` | the tab's rows (`startDate`, `endDate` and the search fields) are ASSUMED search-like; they deliberately carry neither `informationComments` nor `files` — read `GET /payments/{id}` |
+| seeded payments | `paymentMethod` 1, `informationComments` "", `files` empty; their `state` keeps 0/1, so a settled seeded payment reads « Confirmed - transfer to make » |
+| `paymentMethod` dictionary | the key, its place (a flat list) and the codes 1 (transfer) and 2 (direct debit); only 3 (card) is measured |
+| `POST /documents` | multipart fields `parentType` (`payment` or `purchase`, case-sensitive), `parentId`, and a `file` part or a `fileUrl` (stored, never downloaded); the answer's attributes `name`, `parentType`, `parentId`, `size`, `contentType`, `fileUrl`; ids `<n>_proof` from a counter |
+| `GET /documents/{id}` | the stored bytes with their content type; a `fileUrl` document answers a 302 to its URL |
+| `DELETE /documents/{id}` | removes the document and its reference on the parent; deleting a payment deletes its documents |
+
+To lift the doubt: one write on a sandbox tenant per route, comparing the
+answers field by field.

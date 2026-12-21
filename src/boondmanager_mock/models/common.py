@@ -233,6 +233,14 @@ class DictionarySetting(Permissive):
     )
     actionOnOpportunity: list[DictionaryEntry]
     origin: list[DictionaryEntry]
+    paymentMethod: list[DictionaryEntry] = Field(
+        default_factory=list,
+        json_schema_extra=unverified(
+            "Payment methods of purchases and payments. Code 3 = card is MEASURED "
+            "(a company card's payments carry it); 1 transfer and 2 direct debit, and "
+            "the key's name and place in the dictionary, are the mock's assumptions."
+        ),
+    )
     typeOf: dict[str, list[DictionaryEntry]] = Field(
         default_factory=dict,
         json_schema_extra=invented(

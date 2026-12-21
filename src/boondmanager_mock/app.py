@@ -70,6 +70,7 @@ from .models import (
     Opportunity,
     Order,
     Payment,
+    PaymentProfile,
     Pole,
     Project,
     Purchase,
@@ -80,6 +81,7 @@ from .models import (
     Time,
     TimesReport,
 )
+from .purchases import payment_detail, payment_row, purchase_row
 from .settings import settings
 from .state import state
 
@@ -109,6 +111,8 @@ class CollectionSpec:
     #: parameter and IGNORES it, exactly like the vendor.
     periods: tuple[str, ...] = DEFAULT_PERIODS
     meta_extra: tuple[str, ...] = ()  # module-specific meta keys (observed for real)
+    #: The detail's model when it is not the search item's (`/payments/{id}`).
+    detail_model: type | None = None
 
 
 #: Per-module meta key values — KEYS observed for real, plausible values
@@ -160,7 +164,7 @@ COLLECTIONS: tuple[CollectionSpec, ...] = (
         meta_extra=("conditionalFields", "hasOpportunityAlerts", "solr"),
     ),
     CollectionSpec("orders", "orders", Order, "order"),
-    CollectionSpec("payments", "payments", Payment, "payment"),
+    CollectionSpec("payments", "payments", Payment, "payment", detail_model=PaymentProfile),
     CollectionSpec("poles", "poles", Pole, "pole", has_included=False),
     CollectionSpec("projects", "projects", Project, "project"),
     CollectionSpec("purchases", "purchases", Purchase, "purchase"),
@@ -278,7 +282,7 @@ def _collection_items(dataset_key: str) -> list[dict[str, Any]]:
 #  Application
 # ─────────────────────────────────────────────────────────────────────────────
 
-app = FastAPI(title="BoondManager mock", version="0.14.0", docs_url="/docs")
+app = FastAPI(title="BoondManager mock", version="0.15.0", docs_url="/docs")
 api = APIRouter(prefix="/api")
 
 
@@ -395,6 +399,8 @@ def _paginated(request: Request, spec: CollectionSpec) -> JSONResponse:
         # looks finished. Only a consumer that compares what it received with
         # the announced total sees that it is not.
         page_slice = []
+    if (project := LIST_PROJECTIONS.get(path_name)) is not None:
+        page_slice = [project(item) for item in page_slice]
 
     included = (
         build_included(page_slice, state.dataset, dataset_key, state.entity_index())
@@ -513,6 +519,17 @@ def _project_profile(item: dict[str, Any]) -> dict[str, Any]:
 PROFILE_PROJECTIONS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "resources": _resource_profile,
     "projects": _project_profile,
+    # The payment detail carries fields the search does not (purchases.py);
+    # a purchase's detail keeps the search shape, its tab is `/information`.
+    "payments": payment_detail,
+    "purchases": purchase_row,
+}
+
+#: Modules whose records hold detail-only fields the SEARCH must not render
+#: (written by the purchase and payment routes, purchases.py).
+LIST_PROJECTIONS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+    "payments": payment_row,
+    "purchases": purchase_row,
 }
 
 #: `included` table dedicated to details that have one (real whitelists).
@@ -587,7 +604,7 @@ def _register(spec: CollectionSpec) -> None:
     @api.get(
         f"/{spec.path}/{{item_id}}",
         name=f"get_{spec.dataset_key}",
-        response_model=ItemEnvelope[spec.model],  # type: ignore[name-defined]
+        response_model=ItemEnvelope[spec.detail_model or spec.model],  # type: ignore[misc]
         responses=ERROR_RESPONSES,
         summary=f"Profile: {spec.singular}",
     )
@@ -945,9 +962,20 @@ def current_user(request: Request) -> JSONResponse:
     )
 
 
+from . import purchases as _purchases  # noqa: E402
 from . import writes as _writes  # noqa: E402  (registers on `api`; needs the helpers above)
 
 _writes.register(api, _check_auth, _dispatch_injections)
+
+
+def _write_gate(request: Request, path: str) -> JSONResponse | None:
+    """Injected failures first, then authentication — the write routes' order."""
+    if (injected := _dispatch_injections(path, dict(request.query_params))) is not None:
+        return injected
+    return _check_auth(request)
+
+
+_purchases.register(api, _write_gate)
 
 app.include_router(api)
 

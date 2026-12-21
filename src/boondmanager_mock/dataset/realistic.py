@@ -2270,8 +2270,21 @@ def _build_payments(purchases: list[dict[str, Any]]) -> list[dict[str, Any]]:
                         "canWritePayment": True,
                         "creationDate": _dt(day - timedelta(days=10), 9, 20),
                         "updateDate": _dt(min(day, LAST_UPDATE), 15, 40),
+                        # The detail's own fields (`GET /payments/{id}`); the
+                        # search rows of `/payments` do not carry them.
+                        "startDate": _d(day.replace(day=1)),
+                        "endDate": _d(_month_end(day.year, day.month)),
+                        "paymentMethod": 1,
+                        "taxRate": attrs["taxRate"],
+                        "taxRates": [attrs["taxRate"]],
+                        "forceExpectedDate": False,
+                        "informationComments": "",
                     },
-                    "relationships": {"purchase": _rel("purchase", purchase["id"])},
+                    "relationships": {
+                        "purchase": _rel("purchase", purchase["id"]),
+                        "files": {"data": []},
+                        "providerInvoice": {"data": None},
+                    },
                 }
             )
             ident += 1
@@ -3021,10 +3034,21 @@ def _build_dictionary() -> dict[str, Any]:
                 {"id": INVOICE_STATE_UNPAID, "value": "Unpaid"},
                 {"id": INVOICE_STATE_PAID, "value": "Paid"},
             ],
-            # `"state": 1 if done else 0` in _build_payments.
+            # MEASURED (2026-12-21) on a production tenant: seven codes, in
+            # the order the tenant lists them (labels neutralised). Declared in
+            # full although the seeded payments render only 0 and 1
+            # (`"state": 1 if done else 0` in _build_payments): the write
+            # routes produce the others — 3 for every payment a monthly
+            # purchase generates, any of them through `PUT /payments/{id}`,
+            # which refuses a code this list does not declare.
             "payment": [
-                {"id": 0, "value": "Pending"},
-                {"id": 1, "value": "Executed"},
+                {"id": 0, "value": "Forecast"},
+                {"id": 3, "value": "Scheduled (upcoming)"},
+                {"id": 1, "value": "Confirmed - transfer to make"},
+                {"id": 6, "value": "Confirmed - transfer done"},
+                {"id": 4, "value": "Upcoming withdrawal"},
+                {"id": 5, "value": "Paid - invoice to retrieve"},
+                {"id": 2, "value": "Paid - complete file"},
             ],
             # `"state": 2 if reconciled else 0` in _build_banking. 1 is
             # never rendered: it is therefore not declared. A dictionary that
@@ -3080,13 +3104,27 @@ def _build_dictionary() -> dict[str, Any]:
             # column: licenses and subscriptions at 2, rent at 3, equipment
             # at 4. 0 is for purchases attached to a delivery, i.e.
             # subcontracting.
+            #
+            # 41 is MEASURED (2026-12-21): a company card's monthly spending is
+            # one purchase a year of that type on a production tenant. No
+            # seeded purchase carries it; `POST /purchases` creates them.
             "purchase": [
                 {"id": 0, "value": "Subcontracting"},
                 {"id": 2, "value": "Software and licenses"},
                 {"id": 3, "value": "Premises"},
                 {"id": 4, "value": "Equipment"},
+                {"id": 41, "value": "Management: expenses"},
             ],
         },
+        # ⚠️ Only 3 (card) is MEASURED: a company card's payments carry it. 1
+        # and 2, the key's name and its place (a flat list, like `origin`) are
+        # assumed — marked in the model and in docs/UNVERIFIED-FIELDS.md. The
+        # seeded invoices and payments render 1.
+        "paymentMethod": [
+            {"id": 1, "value": "Transfer"},
+            {"id": 2, "value": "Direct debit"},
+            {"id": 3, "value": "Card"},
+        ],
         "action": [
             {"id": 1, "value": "TODO / Reminder"},
             {"id": 2, "value": "Touch point"},

@@ -174,6 +174,11 @@ goes through the same authentication and injected failures as a read.
 | `PUT /api/expenses-reports/{id}` (0.14.0) | sets `actualExpenses`, **replacing** the array (a line not sent is deleted, one sent by `id` keeps its receipt); a draft only |
 | `GET /api/resources/{id}/expenses-reports` (0.14.0) | the person's reports, newest month first |
 | `GET /api/agencies/{id}/activity-expenses` (0.14.0) | the agency's `expenseTypes` (one no longer in use) |
+| `POST /api/purchases` (0.15.0) | a purchase; a monthly one (`subscription` 1) with `startDate`/`endDate` gets one scheduled payment (`state` 3) per month |
+| `GET`/`PUT /api/purchases/{id}/information` (0.15.0) | its information tab; the PUT merges attributes (and relationships) |
+| `GET /api/purchases/{id}/payments` (0.15.0) | its payments, search-like rows (no `informationComments`, no `files`) |
+| `POST /api/payments`, `PUT`/`DELETE /api/payments/{id}` (0.15.0) | a payment on a purchase; the PUT merges attributes, a `state` the dictionary does not declare is a `422`; `GET /api/payments/{id}` carries the detail's fields and `files` |
+| `POST /api/documents` (multipart), `GET`/`DELETE /api/documents/{id}` (0.15.0) | attach a `file` (or a `fileUrl`) to a `payment` or `purchase`; download it; delete it |
 | `POST /api/invoices?method=legacy` | creates a **draft** (state 0) from `invoiceRecords` on an `order`; totals computed by the mock; `422 4324` above the ordered turnover |
 | `DELETE /api/invoices/{id}` | a draft only (`422` otherwise) |
 
@@ -181,7 +186,10 @@ A transition from the wrong state, a missing `expectedValidator`, `reason` or
 a malformed invoice is a `422` Boond envelope and writes nothing. The four
 expenses report routes of 0.14.0 come from the public OpenAPI and were never
 written to a tenant: what is assumed (above all that a PUT replaces the lines)
-is in `docs/UNVERIFIED-FIELDS.md`, section 8.
+is in `docs/UNVERIFIED-FIELDS.md`, section 8. The purchase, payment and
+document routes of 0.15.0 follow shapes read on a tenant (a company card's
+yearly purchase and its monthly payments) but were never written to one either:
+section 9.
 
 Not the vendor's, so outside `/api` and outside the contract:
 `GET /__fixtures/deliveries` (the vendor has **no** list of deliveries,

@@ -1496,6 +1496,83 @@ class ResourceAdministrative(Permissive):
     relationships: ResourceAdministrativeRelations | None = None
 
 
+def _tab_note(name: str) -> dict[str, Any]:
+    """The NAME is observed on the information tab, the TYPE and value are not."""
+    return unverified(
+        f"`{name}`: attribute name OBSERVED on /resources/{{id}}/information "
+        "(production, read-only 2026-12-22); its type and values were not recorded."
+    )
+
+
+class ResourceInformationAttributes(Permissive):
+    """`GET /resources/{id}/information` — the FORTY-THREE attributes observed
+    (names only). Those the search also serves keep the search's type."""
+
+    address: str | None = Field(default=None, json_schema_extra=_tab_note("address"))
+    availability: str | None = None
+    averageDailyPriceExcludingTax: float | None = None
+    civility: int | None = None
+    country: str | None = Field(default=None, json_schema_extra=_tab_note("country"))
+    creationDate: str | None = None
+    creationSource: str | None = Field(default=None, json_schema_extra=_tab_note("creationSource"))
+    currency: int | None = None
+    currencyAgency: int | None = None
+    dateOfBirth: str | None = None
+    email1: str | None = None
+    email2: str | None = None
+    email3: str | None = None
+    exchangeRate: float | None = None
+    exchangeRateAgency: float | None = None
+    fax: str | None = Field(default=None, json_schema_extra=_tab_note("fax"))
+    firstName: str
+    forceAvailability: bool | None = None
+    forceSeniorityDate: bool | None = None
+    function: str | None = Field(default=None, json_schema_extra=_tab_note("function"))
+    informationComments: str | None = Field(
+        default=None, description="Free text typed on the tab, empty for most people. A string."
+    )
+    initials: str | None = Field(default=None, json_schema_extra=_tab_note("initials"))
+    isVisible: bool | None = None
+    lastName: str
+    mobilityAreas: list[str] = Field(default_factory=list)
+    numberOfActivePositionings: int | None = None
+    phone1: str | None = None
+    phone2: str | None = None
+    phone3: str | None = Field(default=None, json_schema_extra=_tab_note("phone3"))
+    postcode: str | None = Field(default=None, json_schema_extra=_tab_note("postcode"))
+    realAvailability: str | None = None
+    seniorityDate: str | None = None
+    socialNetworks: list[SocialNetwork] = Field(default_factory=list)
+    state: int
+    stateReason: dict[str, Any] | None = Field(
+        default=None, json_schema_extra=_tab_note("stateReason")
+    )
+    subDivision: str | None = Field(default=None, json_schema_extra=_tab_note("subDivision"))
+    subscription: int | None = Field(default=None, json_schema_extra=_tab_note("subscription"))
+    thumbnail: str | None = None
+    title: str | None = None
+    town: str | None = Field(default=None, json_schema_extra=_tab_note("town"))
+    typeOf: int | None = None
+    updateDate: str | None = None
+    validitySeniorityDate: str | None = None
+
+
+class ResourceInformationRelations(Permissive):
+    agency: Relation | None = None
+    createdBy: Relation | None = None
+    hrManager: Relation | None = None
+    mainManager: Relation | None = None
+    pole: Relation | None = None
+    resumes: RelationList | None = None
+
+
+class ResourceInformation(Permissive):
+    id: str
+    type: str = "resource"
+    attributes: ResourceInformationAttributes
+    relationships: ResourceInformationRelations | None = None
+
+
 # ═════════════════════════════════════════════════════════════════════════════
 #  Affordances kept: technical data, identity
 # ═════════════════════════════════════════════════════════════════════════════

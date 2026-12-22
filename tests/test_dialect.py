@@ -534,3 +534,56 @@ def test_in_process_historical_outage(client, boond_state):
     boond_state.fail_collections.add("projects")
     assert client.get("/api/projects", headers=JWT).status_code == 500
     assert client.get("/api/companies", headers=JWT).status_code == 200
+
+
+def test_resource_information_serves_the_observed_tab(client):
+    """0.16.0: 43 attribute names and six relationships, observed; no totals, like every profile."""
+    body = client.get("/api/resources/7/information", headers=JWT).json()
+    tab = body["data"]
+    search = next(
+        r
+        for r in client.get("/api/resources?maxResults=500", headers=JWT).json()["data"]
+        if r["id"] == "7"
+    )
+    assert "totals" not in body["meta"]
+    assert (tab["id"], tab["type"]) == ("7", "resource")
+    assert len(tab["attributes"]) == 43
+    assert set(tab["relationships"]) == {
+        "agency",
+        "createdBy",
+        "hrManager",
+        "mainManager",
+        "pole",
+        "resumes",
+    }
+    for name in ("firstName", "lastName", "state", "title", "email1"):
+        assert tab["attributes"][name] == search["attributes"][name]
+
+
+def test_the_free_comment_is_served_by_the_information_tab_only(client):
+    """A consumer that needs it pays one call per person: no list carries it."""
+    people = client.get("/api/resources?maxResults=500", headers=JWT).json()["data"]
+    assert all("informationComments" not in p["attributes"] for p in people)
+    assert (
+        "informationComments"
+        not in client.get("/api/resources/9", headers=JWT).json()["data"]["attributes"]
+    )
+    names = {
+        f"{p['attributes']['lastName'].upper()} {p['attributes']['firstName']}" for p in people
+    }
+    comments = [
+        client.get(f"/api/resources/{p['id']}/information", headers=JWT).json()["data"][
+            "attributes"
+        ]["informationComments"]
+        for p in people
+    ]
+    assert "" in comments
+    assert {c for c in comments if c} <= names
+    assert any(comments)
+
+
+def test_resource_information_errors(client):
+    assert client.get("/api/resources/999/information").status_code in (401, 422)
+    absent = client.get("/api/resources/999/information", headers=JWT)
+    assert absent.status_code == 404
+    assert absent.json()["errors"][0]["detail"] == "HTTP 404 (GET /api/resources/999/information)"

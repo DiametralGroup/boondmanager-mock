@@ -76,6 +76,7 @@ from .models import (
     Purchase,
     Resource,
     ResourceAdministrative,
+    ResourceInformation,
     Role,
     TechnicalData,
     Time,
@@ -282,7 +283,7 @@ def _collection_items(dataset_key: str) -> list[dict[str, Any]]:
 #  Application
 # ─────────────────────────────────────────────────────────────────────────────
 
-app = FastAPI(title="BoondManager mock", version="0.15.0", docs_url="/docs")
+app = FastAPI(title="BoondManager mock", version="0.16.0", docs_url="/docs")
 api = APIRouter(prefix="/api")
 
 
@@ -684,6 +685,114 @@ def administrative(request: Request, item_id: str) -> JSONResponse:
         "relationships": relations,
     }
     included = build_included([item], state.dataset, "administrative", state.entity_index())
+    return JSONResponse(envelope_detail(item, included))
+
+
+def _tab_comment(resource: dict[str, Any]) -> str:
+    """The tab's free text: empty for two people out of three, else a colleague's name.
+
+    An instance writes what it likes there. A name, `LAST First`, is the
+    smallest text a consumer can check it reads as text and not as a relation.
+    """
+    if int(resource["id"]) % 3:
+        return ""
+    manager = ((resource.get("relationships") or {}).get("mainManager") or {}).get("data") or {}
+    named = next((r for r in _collection_items("resources") if r["id"] == manager.get("id")), None)
+    if named is None:
+        return ""
+    return f"{named['attributes']['lastName'].upper()} {named['attributes']['firstName']}"
+
+
+@api.get(
+    "/resources/{item_id}/information",
+    response_model=ItemEnvelope[ResourceInformation],
+    responses=ERROR_RESPONSES,
+    summary="Information tab — personal details and the free comment",
+)
+def resource_information(request: Request, item_id: str) -> JSONResponse:
+    """`GET /resources/{id}/information` — OBSERVED live 2026-12-22.
+
+    Read-only on a production tenant, field NAMES only: forty-three
+    attributes and six relationships. `informationComments` is the only place
+    this free text is served: neither `GET /resources` nor `GET /resources/{id}`
+    carries it, so reading it costs one call per person.
+    """
+    if (
+        injected := _dispatch_injections("/api/resources/information", dict(request.query_params))
+    ) is not None:
+        return injected
+    if (denied := _check_auth(request)) is not None:
+        return denied
+    if "information" in state.fail_collections:
+        return error(500, "mock: simulated outage on /resources/{id}/information")
+    resource = next((r for r in _collection_items("resources") if r["id"] == item_id), None)
+    if resource is None:
+        return error(404, request=request)
+
+    attrs = resource["attributes"]
+    rels = resource.get("relationships") or {}
+    seniority = _seniority(_contracts_of(item_id))
+    served_by_search = (
+        "availability",
+        "averageDailyPriceExcludingTax",
+        "civility",
+        "creationDate",
+        "currency",
+        "currencyAgency",
+        "email1",
+        "email2",
+        "email3",
+        "exchangeRate",
+        "exchangeRateAgency",
+        "firstName",
+        "forceAvailability",
+        "isVisible",
+        "lastName",
+        "mobilityAreas",
+        "numberOfActivePositionings",
+        "phone1",
+        "phone2",
+        "realAvailability",
+        "socialNetworks",
+        "state",
+        "thumbnail",
+        "title",
+        "typeOf",
+        "updateDate",
+    )
+    item = {
+        "id": item_id,
+        "type": "resource",
+        "attributes": {
+            **{name: attrs.get(name) for name in served_by_search},
+            "address": "",
+            "country": "France",
+            "creationSource": None,
+            "dateOfBirth": _birth_date(int(item_id)),
+            "fax": "",
+            "forceSeniorityDate": False,
+            "function": attrs.get("title", ""),
+            "informationComments": _tab_comment(resource),
+            "initials": f"{attrs['firstName'][:1]}{attrs['lastName'][:1]}".upper(),
+            "phone3": "",
+            "postcode": "",
+            "seniorityDate": seniority,
+            "stateReason": None,
+            "subDivision": "",
+            "subscription": None,
+            "town": "",
+            "validitySeniorityDate": "",
+        },
+        "relationships": {
+            "agency": rels.get("agency", {"data": None}),
+            "createdBy": rels.get("mainManager", {"data": None}),
+            "hrManager": rels.get("hrManager", {"data": None}),
+            "mainManager": rels.get("mainManager", {"data": None}),
+            "pole": rels.get("pole", {"data": None}),
+            "resumes": {"data": []},
+        },
+    }
+    included = build_included([item], state.dataset, "resources/information", state.entity_index())
     return JSONResponse(envelope_detail(item, included))
 
 

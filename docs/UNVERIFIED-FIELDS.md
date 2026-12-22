@@ -281,6 +281,27 @@ search types (`name`, `expertiseArea`, `state`, `informationComments`,
 set. To lift the doubt: a probe sampling VALUES on a few company information
 tabs, then align types and fill rates.
 
+### 5.c `resources/{id}/information` — names observed, types NOT observed
+
+Read on a production tenant on 2026-12-22, **field names only**. The route, its
+43 attribute names and its six relationships (`agency`, `createdBy`,
+`hrManager`, `mainManager`, `pole`, `resumes`) are attested, and so is
+`informationComments` being a string, often empty. Attributes the search or the
+other tabs already serve keep their types. These carry
+`x-boond-confidence: unverified` — the TYPE and the VALUE served are guesses:
+
+| Attribute | Type served by the mock | Value served |
+|---|---|---|
+| `address`, `fax`, `phone3`, `postcode`, `subDivision`, `town` | string | always `""` |
+| `country` | string | `France` |
+| `creationSource`, `stateReason`, `subscription` | string, object, integer, or null | always `null` |
+| `function` | string | the person's `title` |
+| `initials` | string | first letters of the names |
+
+`informationComments` is invented CONTENT: every third person carries a
+colleague's name, the others an empty string. `resumes` is always empty, and
+the `included` types were not recorded.
+
 ### 6. Synthetic civil status
 
 `dateOfBirth`, `nationality`, seniority… in the administrative tab and the

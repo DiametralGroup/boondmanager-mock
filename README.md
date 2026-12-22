@@ -106,7 +106,9 @@ essential: outside the process, state can no longer be mutated in Python.
 Plus `resources/{id}/administrative` (the administrative tab — **THE official
 path to contracts**: `contracts` relationship + `included`, then
 `GET /contracts/{id}` for the full salary detail; see
-[`docs/EXTRACTION.md`](docs/EXTRACTION.md)), `resources/{id}/advantages` (the
+[`docs/EXTRACTION.md`](docs/EXTRACTION.md)), `resources/{id}/information`
+(0.16.0: the information tab — personal details and `informationComments`, a
+free text no other route serves), `resources/{id}/advantages` (the
 « Avantages versés » tab — **where variable pay lives**: one dated row per
 payment, sparse, no cursor, no bulk collection;
 [comparisons/2026-09-10.md](docs/comparisons/2026-09-10.md)),

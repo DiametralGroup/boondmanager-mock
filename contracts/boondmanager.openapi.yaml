@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BoondManager mock
-  version: 0.15.0
+  version: 0.16.0
 paths:
   /health:
     get:
@@ -2445,6 +2445,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ItemEnvelope_ResourceAdministrative_'
+        '401':
+          description: No credentials provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Unknown entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Token present but invalid, missing required parameter (business
+            code 1017), or unreadable pagination parameter. **422, not 401** — that
+            is what the real API does, and the status code is what retry logic keys
+            on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limit reached. `Retry-After` header in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Injected failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Injected transient failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/resources/{item_id}/information:
+    get:
+      summary: Information tab — personal details and the free comment
+      description: '`GET /resources/{id}/information` — OBSERVED live 2026-12-22.
+
+
+        Read-only on a production tenant, field NAMES only: forty-three
+
+        attributes and six relationships. `informationComments` is the only place
+
+        this free text is served: neither `GET /resources` nor `GET /resources/{id}`
+
+        carries it, so reading it costs one call per person.'
+      operationId: resource_information_api_resources__item_id__information_get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope_ResourceInformation_'
         '401':
           description: No credentials provided.
           content:
@@ -7276,6 +7343,27 @@ components:
       required:
       - data
       title: ItemEnvelope[ResourceAdministrative]
+    ItemEnvelope_ResourceInformation_:
+      properties:
+        data:
+          $ref: '#/components/schemas/ResourceInformation'
+        included:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Included
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/MetaDetail'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - data
+      title: ItemEnvelope[ResourceInformation]
     ItemEnvelope_Resource_:
       properties:
         data:
@@ -9766,6 +9854,316 @@ components:
       - attributes
       title: ResourceExpensesReport
       description: A row of `GET /resources/{id}/expenses-reports`.
+    ResourceInformation:
+      properties:
+        id:
+          type: string
+          title: Id
+        type:
+          type: string
+          title: Type
+          default: resource
+        attributes:
+          $ref: '#/components/schemas/ResourceInformationAttributes'
+        relationships:
+          anyOf:
+          - $ref: '#/components/schemas/ResourceInformationRelations'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      required:
+      - id
+      - attributes
+      title: ResourceInformation
+    ResourceInformationAttributes:
+      properties:
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Address
+          x-boond-confidence: unverified
+          x-boond-note: '`address`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        availability:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Availability
+        averageDailyPriceExcludingTax:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Averagedailypriceexcludingtax
+        civility:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Civility
+        country:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Country
+          x-boond-confidence: unverified
+          x-boond-note: '`country`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        creationDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Creationdate
+        creationSource:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Creationsource
+          x-boond-confidence: unverified
+          x-boond-note: '`creationSource`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        currency:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Currency
+        currencyAgency:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Currencyagency
+        dateOfBirth:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dateofbirth
+        email1:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email1
+        email2:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email2
+        email3:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email3
+        exchangeRate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exchangerate
+        exchangeRateAgency:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exchangerateagency
+        fax:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fax
+          x-boond-confidence: unverified
+          x-boond-note: '`fax`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        firstName:
+          type: string
+          title: Firstname
+        forceAvailability:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Forceavailability
+        forceSeniorityDate:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Forcesenioritydate
+        function:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Function
+          x-boond-confidence: unverified
+          x-boond-note: '`function`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        informationComments:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Informationcomments
+          description: Free text typed on the tab, empty for most people. A string.
+        initials:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Initials
+          x-boond-confidence: unverified
+          x-boond-note: '`initials`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        isVisible:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Isvisible
+        lastName:
+          type: string
+          title: Lastname
+        mobilityAreas:
+          items:
+            type: string
+          type: array
+          title: Mobilityareas
+        numberOfActivePositionings:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Numberofactivepositionings
+        phone1:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone1
+        phone2:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone2
+        phone3:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone3
+          x-boond-confidence: unverified
+          x-boond-note: '`phone3`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        postcode:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Postcode
+          x-boond-confidence: unverified
+          x-boond-note: '`postcode`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        realAvailability:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Realavailability
+        seniorityDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Senioritydate
+        socialNetworks:
+          items:
+            $ref: '#/components/schemas/SocialNetwork'
+          type: array
+          title: Socialnetworks
+        state:
+          type: integer
+          title: State
+        stateReason:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Statereason
+          x-boond-confidence: unverified
+          x-boond-note: '`stateReason`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        subDivision:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subdivision
+          x-boond-confidence: unverified
+          x-boond-note: '`subDivision`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        subscription:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Subscription
+          x-boond-confidence: unverified
+          x-boond-note: '`subscription`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        thumbnail:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Thumbnail
+        title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title
+        town:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Town
+          x-boond-confidence: unverified
+          x-boond-note: '`town`: attribute name OBSERVED on /resources/{id}/information
+            (production, read-only 2026-12-22); its type and values were not recorded.'
+        typeOf:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Typeof
+        updateDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Updatedate
+        validitySeniorityDate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Validitysenioritydate
+      additionalProperties: true
+      type: object
+      required:
+      - firstName
+      - lastName
+      - state
+      title: ResourceInformationAttributes
+      description: '`GET /resources/{id}/information` — the FORTY-THREE attributes
+        observed
+
+        (names only). Those the search also serves keep the search''s type.'
+    ResourceInformationRelations:
+      properties:
+        agency:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        createdBy:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        hrManager:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        mainManager:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        pole:
+          anyOf:
+          - $ref: '#/components/schemas/Relation'
+          - type: 'null'
+        resumes:
+          anyOf:
+          - $ref: '#/components/schemas/RelationList'
+          - type: 'null'
+      additionalProperties: true
+      type: object
+      title: ResourceInformationRelations
     ResourceRelations:
       properties:
         mainManager:

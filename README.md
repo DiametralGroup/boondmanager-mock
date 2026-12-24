@@ -178,6 +178,9 @@ goes through the same authentication and injected failures as a read.
 | `GET /api/agencies/{id}/activity-expenses` (0.14.0) | the agency's `expenseTypes` (one no longer in use) |
 | `POST /api/purchases` (0.15.0) | a purchase; a monthly one (`subscription` 1) with `startDate`/`endDate` gets one scheduled payment (`state` 3) per month |
 | `GET`/`PUT /api/purchases/{id}/information` (0.15.0) | its information tab; the PUT merges attributes (and relationships) |
+| `POST /api/{path}`, `DELETE /api/{path}/{id}` (0.17.0) | create and delete a company, contact, opportunity, project, order, candidate, resource, action or delivery (`DELETE` for a purchase too) |
+| `PUT /api/{path}/{id}/information` (0.17.0) | what is sent is merged; `PUT /api/{path}/{id}` for an action or a delivery, which have no tab |
+| `GET /api/{path}/{id}/information` (0.17.0) | the information tab of a contact, opportunity, project, order or candidate |
 | `GET /api/purchases/{id}/payments` (0.15.0) | its payments, search-like rows (no `informationComments`, no `files`) |
 | `POST /api/payments`, `PUT`/`DELETE /api/payments/{id}` (0.15.0) | a payment on a purchase; the PUT merges attributes, a `state` the dictionary does not declare is a `422`; `GET /api/payments/{id}` carries the detail's fields and `files` |
 | `POST /api/documents` (multipart), `GET`/`DELETE /api/documents/{id}` (0.15.0) | attach a `file` (or a `fileUrl`) to a `payment` or `purchase`; download it; delete it |
@@ -256,7 +259,9 @@ And to simulate source-side changes: `POST /__admin/mutate` (bumps
 
 An unknown `mode`, or `after_page` without `"mode": "hard"`, is refused (422).
 `GET /__admin/state` exposes `total_requests` (every call under `/api`, routed
-or not), `refused_methods` (405s) and `pending_deletions`.
+or not), `refused_methods` (405s) and `pending_deletions`. To prove a consumer writes
+nothing, read `GET /__admin/writes` as well: since 0.17.0 the vendor's write
+routes are served, so a write is no longer a 405.
 
 `mutate` patches **attributes and relationships**, key by key:
 

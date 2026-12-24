@@ -430,3 +430,25 @@ a purchase type (`typeOf.purchase`).
 
 To lift the doubt: one write on a sandbox tenant per route, comparing the
 answers field by field.
+
+### 10. Records created, changed and deleted (0.17.0) — from the public OpenAPI, never written to a tenant
+
+`POST /{path}`, `PUT /{path}/{id}/information` (`PUT /{path}/{id}` for `actions` and `deliveries`) and
+`DELETE /{path}/{id}` for `companies`, `contacts`, `opportunities`, `projects`, `orders`, `candidates`, `resources`,
+`actions` and `deliveries`; `DELETE /purchases/{id}`; `GET /{path}/{id}/information` for `contacts`, `opportunities`,
+`projects`, `orders` and `candidates`. Paths, attribute names, relationships and what a creation requires are the
+public OpenAPI's (https://doc.boondmanager.com/api/, read 2026-12-24).
+
+**Assumed** — nothing was ever written to a tenant:
+
+| What | The mock's assumption |
+|---|---|
+| status | 200 with the record and its tab, the `DELETE` included |
+| a `PUT` | MERGES what it is sent; the body's `id` and `type` must be the record's |
+| an attribute the OpenAPI does not list, or of another type | `422` `1017` with `source.parameter` (the vendor may ignore it) |
+| a relationship | must name an existing record of an accepted type; `data: null` empties it, unless a creation requires it |
+| `title` of a candidate, a resource, an action or a delivery | read on a tenant for the four but the action; accepted in a write, though the OpenAPI's write bodies do not show it |
+| attributes the search does not serve | on the information tab only, empty until written; for an action or a delivery, in the answer of the write only |
+| an opportunity's `startDate` | any text (`immediate` is one of its values, section 1.bis) |
+| deleting a record others refer to | accepted; the references stay, as section 5 says of a deleted profile. The vendor may refuse |
+| ids | never reused after a deletion |

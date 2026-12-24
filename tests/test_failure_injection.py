@@ -349,7 +349,7 @@ def test_state_counts_every_call_and_the_refused_methods(client) -> None:
     client.get("/api/resources", headers=JWT)
     client.get("/api/agencies", headers=JWT)
     client.get("/api/no-such-collection", headers=JWT)
-    client.post("/api/resources", headers=JWT)
+    client.post("/api/agencies", headers=JWT)
     client.get("/health")
     state = client.get("/__admin/state", headers=ADMIN).json()
     assert state["total_requests"] == 4

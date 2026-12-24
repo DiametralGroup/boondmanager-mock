@@ -68,6 +68,11 @@ class MockState:
         #: Documents uploaded by `POST /documents`, by id (`<n>_proof`), with their bytes.
         self.documents: dict[str, dict[str, Any]] = {}
         self.document_high: int = 0
+        #: Attributes written on a record's information tab that the search does not serve
+        #: (records.py), by (type, id): kept apart so no list or profile ever carries them.
+        self.record_tabs: dict[tuple[str, str], dict[str, Any]] = {}
+        #: The highest id ever given per collection: a deleted record's id is never reused.
+        self.record_high: dict[str, int] = {}
         self.seed: int = settings.seed
         self.evolution: Evolution = Evolution(self.seed, time.time())
         self._index: dict[tuple[str, str], dict[str, Any]] | None = None
@@ -94,6 +99,8 @@ class MockState:
         self.payment_high = 0
         self.documents = {}
         self.document_high = 0
+        self.record_tabs = {}
+        self.record_high = {}
         engine.clear()
         engine.reset_counters()
         self.evolution = Evolution(self.seed, time.time())

@@ -283,7 +283,7 @@ def _collection_items(dataset_key: str) -> list[dict[str, Any]]:
 #  Application
 # ─────────────────────────────────────────────────────────────────────────────
 
-app = FastAPI(title="BoondManager mock", version="0.16.0", docs_url="/docs")
+app = FastAPI(title="BoondManager mock", version="0.17.0", docs_url="/docs")
 api = APIRouter(prefix="/api")
 
 
@@ -782,6 +782,7 @@ def resource_information(request: Request, item_id: str) -> JSONResponse:
             "subscription": None,
             "town": "",
             "validitySeniorityDate": "",
+            **state.record_tabs.get(("resource", item_id), {}),
         },
         "relationships": {
             "agency": rels.get("agency", {"data": None}),
@@ -888,6 +889,7 @@ def company_information(request: Request, item_id: str) -> JSONResponse:
             "updateDate": attrs.get("updateDate"),
             "vatNumber": f"FR{(cid * 37) % 100:02d}{400000000 + cid * 7919:09d}",
             "website": attrs.get("website"),
+            **state.record_tabs.get(("company", item_id), {}),
         },
         "relationships": {
             "agency": rels.get("agency", {"data": None}),
@@ -1072,6 +1074,7 @@ def current_user(request: Request) -> JSONResponse:
 
 
 from . import purchases as _purchases  # noqa: E402
+from . import records as _records  # noqa: E402
 from . import writes as _writes  # noqa: E402  (registers on `api`; needs the helpers above)
 
 _writes.register(api, _check_auth, _dispatch_injections)
@@ -1085,6 +1088,7 @@ def _write_gate(request: Request, path: str) -> JSONResponse | None:
 
 
 _purchases.register(api, _write_gate)
+_records.register(api, _write_gate)
 
 app.include_router(api)
 

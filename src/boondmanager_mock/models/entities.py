@@ -1711,3 +1711,20 @@ class ProjectProfile(Permissive):
     type: str = "project"
     attributes: ProjectProfileAttributes
     relationships: ProjectProfileRelations | None = None
+
+
+# ── Records written by records.py ────────────────────────────────────────────
+
+
+class RecordInformation(Permissive):
+    """A record with its information tab, and the answer of its writes.
+
+    The attributes are the public OpenAPI's, by name; which of them a tenant
+    fills is not observed (docs/UNVERIFIED-FIELDS.md, section 10), so they are
+    not typed one by one here.
+    """
+
+    id: str
+    type: str
+    attributes: dict[str, Any]
+    relationships: dict[str, Any] | None = None
